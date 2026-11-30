@@ -3,7 +3,7 @@ package com.stockiq.inventory.common.exception;
 import com.stockiq.inventory.common.util.ErrorMessage;
 
 /** Exception class to handle custom error messages. */
-public class GeneralStatusCodeErrorException extends Exception {
+public class GeneralStatusCodeErrorException extends RuntimeException {
 
   private final ErrorMessage errorMessage;
 

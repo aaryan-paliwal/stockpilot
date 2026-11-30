@@ -30,7 +30,14 @@ public class ProductRepositoryImpl implements ProductRepository {
       """
       SELECT p.id,
              p.user_id AS userId,
+             p.sku,
              p.name,
+             p.description,
+             p.uom,
+             p.cost_price AS costPrice,
+             p.selling_price AS sellingPrice,
+             p.supplier_id AS supplierId,
+             s.name AS supplierName,
              c.name AS category,
              p.qty,
              p.reorder_point AS reorder,
@@ -40,6 +47,7 @@ public class ProductRepositoryImpl implements ProductRepository {
              p.updated_at AS updatedAt
       FROM products p
       LEFT JOIN categories c ON p.category_id = c.id
+      LEFT JOIN suppliers s ON p.supplier_id = s.id
       """;
 
   private final RowMapper<ProductDto> productRowMapper =
@@ -51,7 +59,14 @@ public class ProductRepositoryImpl implements ProductRepository {
         return ProductDto.builder()
             .id(rs.getLong("id"))
             .userId(readNullableLong(rs, "userId"))
+            .sku(rs.getString("sku"))
             .name(rs.getString("name"))
+            .description(rs.getString("description"))
+            .uom(rs.getString("uom") != null ? rs.getString("uom") : "PCS")
+            .costPrice(rs.getBigDecimal("costPrice") != null ? rs.getBigDecimal("costPrice") : java.math.BigDecimal.ZERO)
+            .sellingPrice(rs.getBigDecimal("sellingPrice") != null ? rs.getBigDecimal("sellingPrice") : java.math.BigDecimal.ZERO)
+            .supplierId(readNullableLong(rs, "supplierId"))
+            .supplierName(rs.getString("supplierName"))
             .category(rs.getString("category"))
             .qty(qty)
             .reorder(reorderPoint)
@@ -166,9 +181,16 @@ public class ProductRepositoryImpl implements ProductRepository {
         """
         UPDATE products
         SET name = :name,
+            sku = :sku,
+            description = :description,
             category_id = :categoryId,
+            supplier_id = :supplierId,
+            uom = :uom,
+            cost_price = :costPrice,
+            selling_price = :sellingPrice,
             qty = :qty,
             reorder_point = :reorderPoint,
+            status = :status,
             updated_by = :updatedBy,
             updated_at = :updatedAt
         WHERE id = :id AND user_id = :userId
@@ -194,13 +216,35 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     ActivityLog.logInfo(correlationId, logKey, REPO_IMPL, INIT_LOG);
 
+    Long currentUserId = com.stockiq.inventory.common.util.SecurityUtils.getCurrentUserIdAsLong();
+
+    // Check if this product has stock transactions to prevent violating immutable ledger trigger
+    String countSql = "SELECT COUNT(*) FROM stock_transactions WHERE product_id = :id";
+    Integer txCount = jdbcTemplate.queryForObject(countSql, new MapSqlParameterSource("id", id), Integer.class);
+    if (txCount != null && txCount > 0) {
+      String softDeleteSql =
+          """
+          UPDATE products
+          SET status = 4,
+              qty = 0,
+              updated_by = :updatedBy,
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = :id AND user_id = :userId
+          """;
+      MapSqlParameterSource softParams =
+          new MapSqlParameterSource()
+              .addValue("id", id)
+              .addValue("userId", currentUserId)
+              .addValue("updatedBy", com.stockiq.inventory.common.util.SecurityUtils.getCurrentUserId());
+      return jdbcTemplate.update(softDeleteSql, softParams);
+    }
+
     String sql = "DELETE FROM products WHERE id = :id AND user_id = :userId";
 
     MapSqlParameterSource params =
         new MapSqlParameterSource()
             .addValue("id", id)
-            .addValue(
-                "userId", com.stockiq.inventory.common.util.SecurityUtils.getCurrentUserIdAsLong());
+            .addValue("userId", currentUserId);
 
     return jdbcTemplate.update(sql, params);
   }

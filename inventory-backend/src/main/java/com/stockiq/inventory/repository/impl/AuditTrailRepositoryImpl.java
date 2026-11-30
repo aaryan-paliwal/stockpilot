@@ -108,18 +108,28 @@ public class AuditTrailRepositoryImpl implements AuditTrailRepository {
     params.addValue("userId", SecurityUtils.getCurrentUserIdAsLong());
 
     if (entityType != null && !entityType.trim().isEmpty() && !entityType.equalsIgnoreCase("ALL")) {
-      sql.append(" AND entity_type = :entityType ");
-      params.addValue("entityType", entityType.trim().toUpperCase());
+      Integer entityTypeValue = null;
+      try {
+        entityTypeValue = com.stockiq.inventory.common.enums.audit.AuditEntityType.valueOf(entityType.trim().toUpperCase()).getValue();
+      } catch (Exception ignored) {
+        try {
+          entityTypeValue = Integer.parseInt(entityType.trim());
+        } catch (Exception ignored2) {}
+      }
+      if (entityTypeValue != null) {
+        sql.append(" AND entity_type = :entityType ");
+        params.addValue("entityType", entityTypeValue);
+      }
     }
 
     if (startDate != null && !startDate.trim().isEmpty()) {
-      sql.append(" AND created_at >= :startDate ");
-      params.addValue("startDate", startDate.trim() + " 00:00:00");
+      sql.append(" AND created_at >= CAST(:startDate AS TIMESTAMPTZ) ");
+      params.addValue("startDate", startDate.trim() + " 00:00:00+00");
     }
 
     if (endDate != null && !endDate.trim().isEmpty()) {
-      sql.append(" AND created_at <= :endDate ");
-      params.addValue("endDate", endDate.trim() + " 23:59:59");
+      sql.append(" AND created_at <= CAST(:endDate AS TIMESTAMPTZ) ");
+      params.addValue("endDate", endDate.trim() + " 23:59:59+00");
     }
 
     sql.append(" ORDER BY created_at DESC LIMIT :limit OFFSET :offset ");
@@ -142,18 +152,28 @@ public class AuditTrailRepositoryImpl implements AuditTrailRepository {
     params.addValue("userId", SecurityUtils.getCurrentUserIdAsLong());
 
     if (entityType != null && !entityType.trim().isEmpty() && !entityType.equalsIgnoreCase("ALL")) {
-      sql.append(" AND entity_type = :entityType ");
-      params.addValue("entityType", entityType.trim().toUpperCase());
+      Integer entityTypeValue = null;
+      try {
+        entityTypeValue = com.stockiq.inventory.common.enums.audit.AuditEntityType.valueOf(entityType.trim().toUpperCase()).getValue();
+      } catch (Exception ignored) {
+        try {
+          entityTypeValue = Integer.parseInt(entityType.trim());
+        } catch (Exception ignored2) {}
+      }
+      if (entityTypeValue != null) {
+        sql.append(" AND entity_type = :entityType ");
+        params.addValue("entityType", entityTypeValue);
+      }
     }
 
     if (startDate != null && !startDate.trim().isEmpty()) {
-      sql.append(" AND created_at >= :startDate ");
-      params.addValue("startDate", startDate.trim() + " 00:00:00");
+      sql.append(" AND created_at >= CAST(:startDate AS TIMESTAMPTZ) ");
+      params.addValue("startDate", startDate.trim() + " 00:00:00+00");
     }
 
     if (endDate != null && !endDate.trim().isEmpty()) {
-      sql.append(" AND created_at <= :endDate ");
-      params.addValue("endDate", endDate.trim() + " 23:59:59");
+      sql.append(" AND created_at <= CAST(:endDate AS TIMESTAMPTZ) ");
+      params.addValue("endDate", endDate.trim() + " 23:59:59+00");
     }
 
     Long count = jdbcTemplate.queryForObject(sql.toString(), params, Long.class);

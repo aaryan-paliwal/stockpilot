@@ -186,7 +186,7 @@ public class NotificationRepositoryImpl implements NotificationRepository {
   public long countUnread(String correlationId, String logKey) throws Exception {
     ActivityLog.logInfo(correlationId, logKey, REPO_IMPL, INIT_LOG);
 
-    String sql = "SELECT COUNT(id) FROM notifications WHERE user_id = :userId AND is_read = 0";
+    String sql = "SELECT COUNT(id) FROM notifications WHERE user_id = :userId AND is_read = false";
     MapSqlParameterSource params =
         new MapSqlParameterSource().addValue("userId", SecurityUtils.getCurrentUserIdAsLong());
 
@@ -211,7 +211,7 @@ public class NotificationRepositoryImpl implements NotificationRepository {
     String sql =
         """
         UPDATE notifications
-        SET is_read = 1
+        SET is_read = true
         WHERE id = :id
           AND user_id = :userId
         """;
@@ -240,9 +240,9 @@ public class NotificationRepositoryImpl implements NotificationRepository {
     String sql =
         """
         UPDATE notifications
-        SET is_read = 1
+        SET is_read = true
         WHERE user_id = :userId
-          AND is_read = 0
+          AND is_read = false
         """;
 
     MapSqlParameterSource params =
@@ -332,9 +332,12 @@ public class NotificationRepositoryImpl implements NotificationRepository {
     String sql =
         """
         DELETE FROM notifications
-        WHERE user_id = :userId
-          AND created_at < :cutoffDate
-        LIMIT :limit
+        WHERE id IN (
+            SELECT id FROM notifications
+            WHERE user_id = :userId
+              AND created_at < CAST(:cutoffDate AS TIMESTAMPTZ)
+            LIMIT :limit
+        )
         """;
 
     MapSqlParameterSource params =
@@ -369,7 +372,7 @@ public class NotificationRepositoryImpl implements NotificationRepository {
         WHERE user_id = :userId
           AND title = 'Low Stock Warning'
           AND message LIKE :messagePattern
-          AND is_read = 0
+          AND is_read = false
         """;
 
     MapSqlParameterSource params =

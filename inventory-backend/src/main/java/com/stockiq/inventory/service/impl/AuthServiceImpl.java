@@ -110,7 +110,8 @@ public class AuthServiceImpl implements AuthService {
 
       ActivityLog.logInfo(correlationId, logKey, SERVICE_IMPL, INIT_LOG);
 
-      UserRole role = userDto.getRole() != null ? userDto.getRole() : UserRole.USER;
+      // Public self-registration always defaults to standard USER role to prevent privilege escalation
+      UserRole role = UserRole.USER;
 
       User user =
           User.builder()

@@ -115,7 +115,9 @@ public class SecurityConfig {
                         "/auth/login",
                         "/auth/forgot-password",
                         "/auth/reset-password",
-                        "/auth/oauth/**")
+                        "/auth/oauth/**",
+                        "/actuator/health",
+                        "/actuator/info")
                     .permitAll()
                     .anyRequest()
                     .authenticated())
