@@ -199,47 +199,47 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onSuccess }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden border border-slate-100 animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
-          <div>
-            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <span className="p-1.5 bg-blue-100 text-blue-600 rounded-lg">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
-              </span>
-              Create Sales Order (SO)
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Draft customer demand and check Available-to-Promise (ATP) reservations
-            </p>
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0E1D61]/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-[#FAF8F5] border-2 border-[#B89A5A]/50 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl relative my-8">
+        {/* Modal Header */}
+        <div className="px-6 py-4 bg-[#F4EFE6] border-b border-[#B89A5A]/30 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#0E1D61] text-[#E8E0D2] flex items-center justify-center border border-[#B89A5A]/50 shadow-sm">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="font-bold text-[#0E1D61] text-base font-display">Create Sales Order (SO)</h3>
+              <p className="text-xs text-[#0E1D61]/70">
+                Customer demand booking with live Available-to-Promise (ATP) reservations
+              </p>
+            </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+            className="p-1.5 text-[#0E1D61]/60 hover:text-[#0E1D61] rounded-lg hover:bg-[#E8E0D2] transition-colors cursor-pointer"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
         {error && (
-          <div className="mx-6 mt-4 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-start gap-2">
-            <svg className="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="mx-6 mt-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-start gap-2">
+            <svg className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <div className="flex-1 font-medium">{error}</div>
+            <div className="flex-1 font-semibold">{error}</div>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {/* Customer & Fulfillment Facility */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-[#0E1D61] mb-1">
                 Customer Name *
               </label>
               <input
@@ -248,31 +248,31 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onSuccess }) => {
                 placeholder="e.g. Apex Global Corp / Acme Logistics"
                 value={header.customerName}
                 onChange={(e) => setHeader({ ...header, customerName: e.target.value })}
-                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-slate-800"
+                className="w-full text-xs px-3.5 py-2 bg-white border border-[#B89A5A]/35 rounded-xl focus:outline-hidden focus:border-[#0E1D61] font-medium text-slate-800"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-[#0E1D61] mb-1">
                 Fulfillment Facility *
               </label>
               <select
                 required
                 value={header.warehouseId}
                 onChange={(e) => handleWarehouseChange(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-slate-800"
+                className="w-full text-xs px-3.5 py-2 bg-white border border-[#B89A5A]/35 rounded-xl focus:outline-hidden focus:border-[#0E1D61] font-medium text-slate-800"
               >
                 <option value="">Select Fulfillment Warehouse...</option>
                 {warehouses.map((wh) => (
                   <option key={wh.id} value={wh.id}>
-                    {wh.name} ({wh.code}) {!wh.isActive ? '[Inactive]' : ''}
+                    [{wh.code}] {wh.name} {!wh.isActive ? '(Inactive)' : ''}
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-[#0E1D61] mb-1">
                 Customer Email
               </label>
               <input
@@ -280,12 +280,12 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onSuccess }) => {
                 placeholder="procurement@customer.com"
                 value={header.customerEmail}
                 onChange={(e) => setHeader({ ...header, customerEmail: e.target.value })}
-                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800"
+                className="w-full text-xs px-3.5 py-2 bg-white border border-[#B89A5A]/35 rounded-xl focus:outline-hidden focus:border-[#0E1D61] text-slate-800"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-[#0E1D61] mb-1">
                 Customer Phone
               </label>
               <input
@@ -293,12 +293,12 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onSuccess }) => {
                 placeholder="+1 (555) 019-2834"
                 value={header.customerPhone}
                 onChange={(e) => setHeader({ ...header, customerPhone: e.target.value })}
-                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800"
+                className="w-full text-xs px-3.5 py-2 bg-white border border-[#B89A5A]/35 rounded-xl focus:outline-hidden focus:border-[#0E1D61] text-slate-800"
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-[#0E1D61] mb-1">
                 Shipping Destination Address
               </label>
               <input
@@ -306,49 +306,49 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onSuccess }) => {
                 placeholder="Street address, city, state, postal code"
                 value={header.shippingAddress}
                 onChange={(e) => setHeader({ ...header, shippingAddress: e.target.value })}
-                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800"
+                className="w-full text-xs px-3.5 py-2 bg-white border border-[#B89A5A]/35 rounded-xl focus:outline-hidden focus:border-[#0E1D61] text-slate-800"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-[#0E1D61] mb-1">
                 Expected Ship Date
               </label>
               <input
                 type="date"
                 value={header.expectedShipDate}
                 onChange={(e) => setHeader({ ...header, expectedShipDate: e.target.value })}
-                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800"
+                className="w-full text-xs px-3.5 py-2 bg-white border border-[#B89A5A]/35 rounded-xl focus:outline-hidden focus:border-[#0E1D61] text-slate-800"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-[#0E1D61] mb-1">
                 Order Notes / Special Instructions
               </label>
               <input
                 type="text"
-                placeholder="e.g. Fragile shipment, liftgate delivery required"
+                placeholder="e.g. Palletized delivery, fragile electronics"
                 value={header.notes}
                 onChange={(e) => setHeader({ ...header, notes: e.target.value })}
-                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800"
+                className="w-full text-xs px-3.5 py-2 bg-white border border-[#B89A5A]/35 rounded-xl focus:outline-hidden focus:border-[#0E1D61] text-slate-800"
               />
             </div>
           </div>
 
           {/* Line Items */}
-          <div className="border-t border-slate-100 pt-4">
+          <div className="border-t border-[#B89A5A]/25 pt-4">
             <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#0E1D61] flex items-center gap-2">
                 Order Line Items
-                <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">
+                <span className="text-[10px] font-mono bg-[#0E1D61]/10 text-[#0E1D61] px-2 py-0.5 rounded-full font-bold">
                   {items.length} {items.length === 1 ? 'item' : 'items'}
                 </span>
               </h4>
               <button
                 type="button"
                 onClick={handleAddItem}
-                className="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5"
+                className="text-xs font-bold text-[#0E1D61] hover:text-[#162C8C] bg-[#E8E0D2]/70 hover:bg-[#E8E0D2] border border-[#B89A5A]/40 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
@@ -366,17 +366,17 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onSuccess }) => {
                 return (
                   <div
                     key={idx}
-                    className="p-3.5 bg-slate-50/70 border border-slate-200/80 rounded-xl flex flex-col md:flex-row items-start md:items-center gap-3 transition-all"
+                    className="p-3.5 bg-[#F4EFE6]/70 border border-[#B89A5A]/30 rounded-xl flex flex-col md:flex-row items-start md:items-center gap-3"
                   >
                     <div className="flex-1 w-full md:w-auto">
-                      <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                      <label className="block text-[10px] font-bold text-[#0E1D61]/70 uppercase tracking-wider mb-1">
                         Product / SKU
                       </label>
                       <select
                         required
                         value={it.productId}
                         onChange={(e) => handleItemChange(idx, 'productId', e.target.value)}
-                        className="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 font-medium text-slate-800"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#B89A5A]/35 rounded-lg focus:outline-hidden focus:border-[#0E1D61] font-medium text-slate-800"
                       >
                         <option value="">Select Product...</option>
                         {products.map((p) => (
@@ -387,8 +387,8 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onSuccess }) => {
                       </select>
                     </div>
 
-                    <div className="w-32">
-                      <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                    <div className="w-28">
+                      <label className="block text-[10px] font-bold text-[#0E1D61]/70 uppercase tracking-wider mb-1">
                         Ordered Qty
                       </label>
                       <input
@@ -397,16 +397,16 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onSuccess }) => {
                         required
                         value={it.orderedQty}
                         onChange={(e) => handleItemChange(idx, 'orderedQty', Math.max(1, parseInt(e.target.value, 10) || 1))}
-                        className={`w-full px-3 py-1.5 text-sm bg-white border rounded-lg focus:outline-hidden focus:ring-2 text-slate-800 font-semibold ${
+                        className={`w-full px-3 py-1.5 text-xs bg-white border rounded-lg focus:outline-hidden font-bold text-slate-800 ${
                           isOverAtp
-                            ? 'border-amber-400 bg-amber-50/50 focus:ring-amber-500/20'
-                            : 'border-slate-200 focus:ring-blue-500/20'
+                            ? 'border-amber-500 bg-amber-50'
+                            : 'border-[#B89A5A]/35 focus:border-[#0E1D61]'
                         }`}
                       />
                     </div>
 
-                    <div className="w-32">
-                      <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                    <div className="w-28">
+                      <label className="block text-[10px] font-bold text-[#0E1D61]/70 uppercase tracking-wider mb-1">
                         Unit Price ($)
                       </label>
                       <input
@@ -416,53 +416,53 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onSuccess }) => {
                         required
                         value={it.unitPrice}
                         onChange={(e) => handleItemChange(idx, 'unitPrice', parseFloat(e.target.value) || 0)}
-                        className="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-slate-800 font-semibold"
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#B89A5A]/35 rounded-lg focus:outline-hidden focus:border-[#0E1D61] text-slate-800 font-bold"
                       />
                     </div>
 
-                    <div className="w-32 text-right">
-                      <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                    <div className="w-28 text-right">
+                      <div className="text-[10px] font-bold text-[#0E1D61]/70 uppercase tracking-wider mb-1">
                         Line Total
                       </div>
-                      <div className="text-sm font-bold text-slate-800 py-1.5">
+                      <div className="text-xs font-mono font-bold text-[#0E1D61] py-1.5">
                         ${((Number(it.orderedQty) || 0) * (Number(it.unitPrice) || 0)).toFixed(2)}
                       </div>
                     </div>
 
                     {/* Live ATP Badge */}
                     <div className="w-full md:w-44 text-xs">
-                      <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                      <div className="text-[10px] font-bold text-[#0E1D61]/70 uppercase tracking-wider mb-1">
                         Live ATP Status
                       </div>
                       {atpData ? (
                         <div
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold font-mono ${
                             isOverAtp
-                              ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                              : 'bg-emerald-50 text-emerald-800 border border-emerald-300'
                           }`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              isOverAtp ? 'bg-amber-500' : 'bg-emerald-500'
+                              isOverAtp ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'
                             }`}
                           />
                           ATP: {atpData.atpQty} (OH: {atpData.onHandQty}, Res: {atpData.reservedQty})
                         </div>
                       ) : (
-                        <span className="text-slate-400 italic">Select facility</span>
+                        <span className="text-slate-400 italic text-xs">Select facility</span>
                       )}
                     </div>
 
-                    <div className="pt-5">
+                    <div className="pt-4">
                       <button
                         type="button"
                         disabled={items.length === 1}
                         onClick={() => handleRemoveItem(idx)}
-                        className={`p-1.5 rounded-lg transition-colors ${
+                        className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                           items.length === 1
                             ? 'text-slate-300 cursor-not-allowed'
-                            : 'text-slate-400 hover:text-red-600 hover:bg-red-50'
+                            : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
                         }`}
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -477,50 +477,54 @@ const CreateSalesOrderModal = ({ isOpen, onClose, onSuccess }) => {
           </div>
 
           {/* Auto Confirm Toggle & Summary */}
-          <div className="border-t border-slate-100 pt-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="border-t border-[#B89A5A]/25 pt-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <label className="flex items-center gap-2.5 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={header.autoConfirm}
                 onChange={(e) => setHeader({ ...header, autoConfirm: e.target.checked })}
-                className="w-4 h-4 text-blue-600 border-slate-300 rounded-sm focus:ring-blue-500"
+                className="w-4 h-4 text-[#0E1D61] border-[#B89A5A] rounded-sm focus:ring-[#0E1D61]"
               />
               <div>
-                <div className="text-xs font-semibold text-slate-800">
+                <div className="text-xs font-bold text-[#0E1D61]">
                   Auto-Confirm & Lock ATP Reservation
                 </div>
-                <div className="text-[11px] text-slate-500">
-                  Immediately reserves warehouse stock; prevents concurrent allocation
+                <div className="text-[11px] text-[#0E1D61]/70">
+                  Immediately reserves warehouse stock; prevents concurrent over-allocation
                 </div>
               </div>
             </label>
 
             <div className="flex items-center gap-3 w-full md:w-auto justify-end">
               <div className="text-right">
-                <span className="text-xs text-slate-500 uppercase tracking-wider block">Grand Total</span>
-                <span className="text-xl font-black text-slate-900">${totalAmount.toFixed(2)}</span>
+                <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold block">
+                  Grand Total
+                </span>
+                <span className="text-xl font-black text-[#0E1D61] font-mono">
+                  ${totalAmount.toFixed(2)}
+                </span>
               </div>
             </div>
           </div>
 
           {/* Actions */}
-          <div className="border-t border-slate-100 pt-4 flex items-center justify-end gap-3">
+          <div className="border-t border-[#B89A5A]/25 pt-4 flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
+              className="px-4 py-2 text-xs font-bold text-slate-700 hover:text-slate-900 bg-white border border-[#B89A5A]/35 rounded-xl hover:bg-[#E8E0D2]/60 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || loadingDependencies}
-              className="px-5 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl transition-all shadow-md shadow-blue-500/20 disabled:opacity-50 flex items-center gap-2"
+              className="px-5 py-2.5 text-xs font-bold text-[#E8E0D2] bg-[#0E1D61] hover:bg-[#162C8C] border border-[#B89A5A] rounded-xl transition-all shadow-md shadow-[#0E1D61]/25 btn-gold-shimmer disabled:opacity-50 flex items-center gap-2 cursor-pointer"
             >
               {submitting ? (
                 <>
-                  <svg className="animate-spin -ml-1 mr-1.5 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                  <svg className="animate-spin -ml-1 mr-1.5 h-4 w-4 text-[#E8E0D2]" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>

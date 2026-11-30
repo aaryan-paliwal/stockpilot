@@ -21,6 +21,13 @@ body {
 }
 
 /* Custom Gold and Navy scrollbar styling */
+.bg-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(184, 154, 90, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(184, 154, 90, 0.22) 1px, transparent 1px);
+  background-size: 3rem 3rem;
+}
+
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;

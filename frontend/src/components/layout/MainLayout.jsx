@@ -45,7 +45,7 @@ const MainLayout = ({ children, title }) => {
   // Theme State (loads and saves to localStorage)
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem('theme');
-    return saved ? saved : 'dark';
+    return saved ? saved : 'light';
   });
 
   useEffect(() => {
@@ -95,13 +95,13 @@ const MainLayout = ({ children, title }) => {
   );
 
   return (
-    <div className="bg-slate-50 dark:bg-[#050814] text-slate-800 dark:text-white min-h-screen font-sans relative overflow-x-hidden bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#0c1224_1px,transparent_1px),linear-gradient(to_bottom,#0c1224_1px,transparent_1px)] bg-[size:4rem_4rem] transition-colors duration-250">
+    <div className="bg-[#E8E0D2] text-[#0E1D61] min-h-screen font-sans relative overflow-x-hidden bg-grid-pattern transition-colors duration-200">
       
       {/* Ambient Blur Lights */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80%] h-[400px] bg-gradient-to-b from-blue-500/10 via-indigo-500/5 to-transparent dark:from-blue-500/5 dark:via-indigo-500/2 rounded-full blur-[100px] pointer-events-none z-0" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[85%] h-[400px] bg-gradient-to-b from-[#B89A5A]/25 via-[#0E1D61]/15 to-transparent rounded-full blur-[100px] pointer-events-none z-0" />
       
       {/* Mobile Top Header */}
-      <header className="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-[#050814]/85 border-b border-slate-200/60 dark:border-slate-800/40 px-6 h-16 flex items-center justify-between md:hidden shadow-lg shadow-[#050814]/5 dark:shadow-[#050814]/20 transition-colors">
+      <header className="sticky top-0 z-40 backdrop-blur-md bg-[#E8E0D2]/95 border-b border-[#B89A5A]/30 px-6 h-16 flex items-center justify-between md:hidden shadow-sm transition-colors">
         <div className="flex items-center gap-3">
           {/* Hamburger button to open mobile menu */}
           <button
@@ -151,8 +151,8 @@ const MainLayout = ({ children, title }) => {
         {/* Main Content */}
         <main className="flex-1 md:pl-56 min-h-screen flex flex-col">
           {/* Desktop/Tablet Top Header */}
-          <header className="hidden md:flex items-center justify-between px-8 h-16 border-b border-slate-200/60 dark:border-slate-800/40 bg-white/85 dark:bg-[#050814]/85 backdrop-blur-md sticky top-0 z-30 transition-colors">
-            <h1 className="text-base font-bold text-slate-800 dark:text-white tracking-tight">{title}</h1>
+          <header className="hidden md:flex items-center justify-between px-8 h-16 border-b border-[#B89A5A]/30 bg-[#FAF8F5]/90 backdrop-blur-md sticky top-0 z-30 transition-colors">
+            <h1 className="text-base font-bold text-[#0E1D61] tracking-tight">{title}</h1>
             <div className="flex items-center gap-4">
               {/* Theme Toggle Button */}
               <ThemeToggleBtn />

@@ -312,7 +312,7 @@ function PurchaseOrdersPage() {
                                   <button
                                     onClick={() => handleIssuePo(po.id)}
                                     disabled={isActionLoading}
-                                    className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-[11px] transition-all cursor-pointer shadow-2xs"
+                                    className="px-2.5 py-1 bg-[#0E1D61] hover:bg-[#070F35] text-[#E8E0D2] border border-[#B89A5A]/50 btn-gold-shimmer rounded-lg font-bold text-[11px] transition-all cursor-pointer shadow-xs"
                                   >
                                     Issue
                                   </button>
