@@ -14,6 +14,13 @@ Both upstream procurement (Purchase Orders $\to$ Goods Receiving Notes with 3-wa
 
 ## 2. What Is Completed & Verified
 
+### Design System & Authentic Atlas UI Alignment
+- [x] **Atlas UI Cartographic Field Notes Theme**: Restored authentic Warm Ivory paper (`#E8E0D2`, `#FAF8F5`, `#F4EFE6`), Deep Atlas Navy (`#0E1D61`), and Antique Gold (`#B89A5A`) across the entire frontend.
+- [x] **Landing Page (`LandingPage.jsx`)**: Fully aligned with `frontend/prototypes/landing.html`, featuring cartographic grid backgrounds (`.bg-grid-pattern`), gold shimmer buttons (`.btn-gold-shimmer`), Atlas Edition badge, live system preview, feature cards, and pricing tiers.
+- [x] **Main Layout & Navigation (`MainLayout.jsx`, `Navbar.jsx`, `Sidebar.jsx`)**: Fixed dark mode drift by defaulting to Warm Ivory paper, styled navigation bar with responsive drawer breakpoints, and preserved Atlas sidebar.
+- [x] **Sales Orders Modals (`CreateSalesOrderModal.jsx`, `FulfillSalesOrderModal.jsx`, `ViewSalesShipmentsModal.jsx`)**: Restyled with Warm Ivory surfaces, Deep Atlas Navy headers, Antique Gold borders, and gold-sheen fulfillment triggers.
+- [x] **Port Conflict Resolution**: Set dedicated frontend development port `5180` (`strictPort: true` in `vite.config.js`) avoiding occupied ports 5173/5174.
+
 ### Backend & Infrastructure
 - [x] **Docker Compose Stack**: `docker-compose.yml` configured with `postgres:16-alpine`, `inventory-backend`, and `frontend`.
 - [x] **Zero Data-Loss Product Updates**: `ProductRepositoryImpl.java` updated to persist `sku`, `uom`, `cost_price`, `selling_price`, and `supplier_id`.
