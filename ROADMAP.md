@@ -37,7 +37,7 @@ Comprehensive engineering milestones for StockPilot, tracking progress from init
 - [x] **Purchase Orders (PO) Table & Endpoints**: Dedicated `purchase_orders` and `purchase_order_items` schema with Draft $\to$ Issued $\to$ Received workflow (`V16__purchase_orders_and_goods_receipts.sql`, `PurchaseOrderService`, `PurchaseOrderController`).
 - [x] **Goods Receipt Notes (GRN) & 3-Way Matching**: Warehouse receiving dock verification against PO line items, atomic warehouse inventory increments, and immutable ledger stock recording.
 - [x] **Purchase Orders & Dock Intake UI (`PurchaseOrdersPage.jsx`)**: Full frontend management screen with PO drafting (`CreatePurchaseOrderModal.jsx`), receiving dock modal (`ReceiveGoodsModal.jsx`), and receipt inspection (`ViewReceiptsModal.jsx`).
-- [ ] **Sales Orders (SO) & Available-to-Promise (ATP)**: Customer order reservations preventing stock over-allocation.
+- [x] **Sales Orders (SO) & Available-to-Promise (ATP)**: Customer order reservations preventing stock over-allocation (`V17__sales_orders_and_atp_reservation.sql`, `SalesOrderService`, `SalesOrderController`, `SalesOrdersPage.jsx`, `CreateSalesOrderModal.jsx`, `FulfillSalesOrderModal.jsx`, `ViewSalesShipmentsModal.jsx`).
 - [ ] **Barcode & QR Scanner**: Camera-based scanner (`html5-qrcode`) and GS1-128 label generator (`JsBarcode`) for rapid SKU intake.
 
 ---
