@@ -20,18 +20,18 @@ const getEmailFromToken = (token) => {
   }
 };
 
-// Request Interceptor — attaches JWT token and X-Correlation-Id (user email)
+// Request Interceptor — attaches JWT token and correlation UUID
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('stockiq_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      const email = getEmailFromToken(token);
-      if (email) {
-        config.headers['X-Correlation-Id'] = email;
-        config.headers['X-User-Email'] = email;
-      }
     }
+    // Random UUID correlation ID to avoid PII email leakage in network access logs
+    const correlationId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'req_' + Math.random().toString(36).substring(2, 12);
+    config.headers['X-Correlation-Id'] = correlationId;
     return config;
   },
   (error) => Promise.reject(error)
@@ -127,6 +127,26 @@ export const reportAPI = {
   exportLowStockReport: (format) => api.get('/reports/low-stock/export', { params: { format }, responseType: 'blob' }),
   getSupplierReport: () => api.get('/reports/supplier'),
   exportSupplierReport: (format) => api.get('/reports/supplier/export', { params: { format }, responseType: 'blob' }),
+};
+
+// Warehouse API
+export const warehouseAPI = {
+  getAll: () => api.get('/warehouses'),
+  getById: (id) => api.get(`/warehouses/${id}`),
+  create: (data) => api.post('/warehouses', data),
+  update: (id, data) => api.put(`/warehouses/${id}`, data),
+  delete: (id) => api.delete(`/warehouses/${id}`),
+  getInventory: (id) => api.get(`/warehouses/${id}/inventory`),
+};
+
+// Warehouse Transfer API
+export const transferAPI = {
+  getAll: () => api.get('/transfers'),
+  getById: (id) => api.get(`/transfers/${id}`),
+  initiate: (data) => api.post('/transfers', data),
+  approve: (id) => api.post(`/transfers/${id}/approve`),
+  complete: (id) => api.post(`/transfers/${id}/complete`),
+  cancel: (id) => api.post(`/transfers/${id}/cancel`),
 };
 
 export default api;

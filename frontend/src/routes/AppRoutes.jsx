@@ -14,6 +14,8 @@ import LowStockPage from '../pages/LowStockPage';
 import ReportsPage from '../pages/ReportsPage';
 import AccountPage from '../pages/AccountPage';
 import AuditTrailPage from '../pages/AuditTrailPage';
+import WarehousesPage from '../pages/WarehousesPage';
+import TransfersPage from '../pages/TransfersPage';
 import ProtectedRoute from '../components/common/ProtectedRoute';
 import GuestRoute from '../components/common/GuestRoute';
 
@@ -34,6 +36,8 @@ const AppRoutes = () => {
       <Route path="/products" element={<ProtectedRoute><ProductsPage /></ProtectedRoute>} />
       <Route path="/categories" element={<ProtectedRoute><CategoriesPage /></ProtectedRoute>} />
       <Route path="/suppliers" element={<ProtectedRoute><SuppliersPage /></ProtectedRoute>} />
+      <Route path="/warehouses" element={<ProtectedRoute><WarehousesPage /></ProtectedRoute>} />
+      <Route path="/transfers" element={<ProtectedRoute><TransfersPage /></ProtectedRoute>} />
       <Route path="/stock" element={<ProtectedRoute><StockPage /></ProtectedRoute>} />
       <Route path="/alerts" element={<ProtectedRoute><LowStockPage /></ProtectedRoute>} />
       <Route path="/reports" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />

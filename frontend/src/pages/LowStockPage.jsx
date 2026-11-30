@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import MainLayout from '../components/layout/MainLayout';
 import { stockAPI, supplierAPI } from '../services/api';
+import ReorderModal from '../components/orders/ReorderModal';
 
 function LowStockPage() {
   const [alerts, setAlerts] = useState([]);
   const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [successToast, setSuccessToast] = useState('');
+  
+  // Reorder Modal states
+  const [reorderProduct, setReorderProduct] = useState(null);
+  const [isReorderOpen, setIsReorderOpen] = useState(false);
 
   const fetchAlertsAndSuppliers = async () => {
     try {
@@ -57,9 +63,23 @@ function LowStockPage() {
     return 'Low';
   };
 
-  const handleReorder = (id, name, supplier) => {
-    alert(`Reorder request for "${name}" successfully sent to "${supplier}"!`);
-    setAlerts(alerts.filter(a => a.id !== id));
+  const handleReorder = (alertItem, supplierName) => {
+    setReorderProduct({
+      id: alertItem.id,
+      name: alertItem.name,
+      sku: alertItem.sku || `SKU-${alertItem.id}`,
+      category: alertItem.category,
+      qty: alertItem.qty,
+      reorder: alertItem.reorder,
+      supplierName: supplierName,
+    });
+    setIsReorderOpen(true);
+  };
+
+  const handleReorderSuccess = (details) => {
+    setSuccessToast(`Purchase Order transmitted: +${details.qty} units of "${details.productName}" ordered from ${details.supplierName}. Total estimated: $${details.totalCost.toFixed(2)}`);
+    fetchAlerts();
+    setTimeout(() => setSuccessToast(''), 6000);
   };
 
   return (
@@ -78,6 +98,14 @@ function LowStockPage() {
             </p>
           </div>
         </div>
+
+        {/* Success Toast */}
+        {successToast && (
+          <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs font-semibold flex items-center gap-3 animate-fade-in">
+            <span className="text-lg">✓</span>
+            <span>{successToast}</span>
+          </div>
+        )}
 
         {/* Error */}
         {error && (
@@ -134,10 +162,10 @@ function LowStockPage() {
                     </div>
 
                     <button
-                      onClick={() => handleReorder(alert.id, alert.name, supplierName)}
-                      className="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-xs transition-all whitespace-nowrap cursor-pointer border border-blue-400/20 shadow-lg shadow-blue-500/10 hover:shadow-blue-500/20"
+                      onClick={() => handleReorder(alert, supplierName)}
+                      className="w-full sm:w-auto px-5 py-2.5 bg-[#0E1D61] hover:bg-[#152a8a] text-[#E8E0D2] rounded-xl font-bold text-xs transition-all whitespace-nowrap cursor-pointer border border-[#B89A5A] shadow-lg shadow-[#0E1D61]/20 flex items-center justify-center gap-2"
                     >
-                      Send Reorder Request
+                      <span>⚡ Issue Purchase Order</span>
                     </button>
                   </div>
                 );
@@ -150,6 +178,14 @@ function LowStockPage() {
             )}
           </div>
         )}
+
+        {/* Reorder Modal */}
+        <ReorderModal
+          isOpen={isReorderOpen}
+          onClose={() => setIsReorderOpen(false)}
+          product={reorderProduct}
+          onReorderSuccess={handleReorderSuccess}
+        />
 
       </div>
     </MainLayout>
