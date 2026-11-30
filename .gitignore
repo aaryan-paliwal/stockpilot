@@ -62,6 +62,9 @@ logs/
 *.db
 data/
 
+# Local Knowledge Graph (Agent tooling)
+graphify-out/
+
 # Added for clean repository hygiene
 !.env.sample
 !.env.template

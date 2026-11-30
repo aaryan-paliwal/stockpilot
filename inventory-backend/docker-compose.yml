@@ -1,35 +1,36 @@
 services:
-  mysql:
-    image: mysql:8.4
-    container_name: inventory-mysql
+  postgres:
+    image: postgres:16-alpine
+    container_name: stockpilot-postgres
     restart: unless-stopped
 
     environment:
-      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-changeme}"
-      MYSQL_DATABASE: inventory_db
+      POSTGRES_DB: inventory_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-postgres}"
 
     ports:
-      - "3307:3306"
+      - "5432:5432"
 
     volumes:
-      - mysql-data:/var/lib/mysql
+      - postgres-data:/var/lib/postgresql/data
 
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-changeme}"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d inventory_db"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
 
   backend:
     build:
       context: .
       dockerfile: Dockerfile
 
-    container_name: inventory-backend
+    container_name: stockpilot-backend
     restart: unless-stopped
 
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
 
     ports:
@@ -39,9 +40,9 @@ services:
       SERVER_PORT: "8080"
       SPRING_PROFILES_ACTIVE: "docker"
 
-      DB_URL: "jdbc:mysql://mysql:3306/inventory_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Colombo"
-      DB_USERNAME: "root"
-      DB_PASSWORD: "${DB_PASSWORD:-changeme}"
+      DB_URL: "jdbc:postgresql://postgres:5432/inventory_db"
+      DB_USERNAME: "postgres"
+      DB_PASSWORD: "${DB_PASSWORD:-postgres}"
 
       SPRING_FLYWAY_ENABLED: "true"
 
@@ -50,7 +51,7 @@ services:
       context: ../frontend
       dockerfile: Dockerfile
 
-    container_name: inventory-frontend
+    container_name: stockpilot-frontend
     restart: unless-stopped
 
     depends_on:
@@ -60,4 +61,4 @@ services:
       - "3000:80"
 
 volumes:
-  mysql-data:
+  postgres-data:
