@@ -33,23 +33,30 @@ public class WarehouseInventoryRepositoryImpl implements WarehouseInventoryRepos
               .warehouseId(rs.getLong("warehouse_id"))
               .productId(rs.getLong("product_id"))
               .qty(rs.getInt("qty"))
+              .reservedQty(rs.getInt("reserved_qty"))
               .createdAt(rs.getTimestamp("created_at"))
               .updatedAt(rs.getTimestamp("updated_at"))
               .build();
 
   private final RowMapper<WarehouseInventoryDto> dtoRowMapper =
-      (rs, rowNum) ->
-          WarehouseInventoryDto.builder()
-              .id(rs.getLong("id"))
-              .warehouseId(rs.getLong("warehouse_id"))
-              .warehouseCode(rs.getString("warehouse_code"))
-              .warehouseName(rs.getString("warehouse_name"))
-              .productId(rs.getLong("product_id"))
-              .productSku(rs.getString("product_sku"))
-              .productName(rs.getString("product_name"))
-              .qty(rs.getInt("qty"))
-              .updatedAt(rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toString() : null)
-              .build();
+      (rs, rowNum) -> {
+        int qty = rs.getInt("qty");
+        int reservedQty = rs.getInt("reserved_qty");
+        int atp = Math.max(0, qty - reservedQty);
+        return WarehouseInventoryDto.builder()
+            .id(rs.getLong("id"))
+            .warehouseId(rs.getLong("warehouse_id"))
+            .warehouseCode(rs.getString("warehouse_code"))
+            .warehouseName(rs.getString("warehouse_name"))
+            .productId(rs.getLong("product_id"))
+            .productSku(rs.getString("product_sku"))
+            .productName(rs.getString("product_name"))
+            .qty(qty)
+            .reservedQty(reservedQty)
+            .atpQty(atp)
+            .updatedAt(rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toString() : null)
+            .build();
+      };
 
   @Override
   public long save(String correlationId, String logKey, WarehouseInventory inv) throws Exception {
@@ -57,8 +64,8 @@ public class WarehouseInventoryRepositoryImpl implements WarehouseInventoryRepos
     Long userId = SecurityUtils.requireAuthenticatedUserId();
 
     String sql =
-        "INSERT INTO warehouse_inventory (user_id, warehouse_id, product_id, qty, created_at, updated_at) "
-            + "VALUES (?, ?, ?, ?, ?, ?) "
+        "INSERT INTO warehouse_inventory (user_id, warehouse_id, product_id, qty, reserved_qty, created_at, updated_at) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?) "
             + "ON CONFLICT (warehouse_id, product_id) DO NOTHING RETURNING id";
 
     Timestamp now = Timestamp.valueOf(LocalDateTime.now());
@@ -70,6 +77,7 @@ public class WarehouseInventoryRepositoryImpl implements WarehouseInventoryRepos
             inv.getWarehouseId(),
             inv.getProductId(),
             inv.getQty(),
+            inv.getReservedQty(),
             now,
             now);
 
@@ -84,6 +92,47 @@ public class WarehouseInventoryRepositoryImpl implements WarehouseInventoryRepos
     String sql =
         "UPDATE warehouse_inventory SET qty = ?, updated_at = ? WHERE warehouse_id = ? AND product_id = ? AND user_id = ?";
     return jdbcTemplate.update(sql, newQty, Timestamp.valueOf(LocalDateTime.now()), warehouseId, productId, userId);
+  }
+
+  @Override
+  public int updateReservedQty(String correlationId, String logKey, long warehouseId, long productId, int newReservedQty) throws Exception {
+    ActivityLog.logInfo(correlationId, logKey, REPOSITORY, INIT_LOG);
+    Long userId = SecurityUtils.requireAuthenticatedUserId();
+
+    String sql =
+        "UPDATE warehouse_inventory SET reserved_qty = ?, updated_at = ? WHERE warehouse_id = ? AND product_id = ? AND user_id = ?";
+    return jdbcTemplate.update(sql, newReservedQty, Timestamp.valueOf(LocalDateTime.now()), warehouseId, productId, userId);
+  }
+
+  @Override
+  public int reserveStock(String correlationId, String logKey, long warehouseId, long productId, int deltaReserved) throws Exception {
+    ActivityLog.logInfo(correlationId, logKey, REPOSITORY, INIT_LOG);
+    Long userId = SecurityUtils.requireAuthenticatedUserId();
+
+    String sql =
+        "UPDATE warehouse_inventory SET reserved_qty = reserved_qty + ?, updated_at = ? WHERE warehouse_id = ? AND product_id = ? AND user_id = ?";
+    return jdbcTemplate.update(sql, deltaReserved, Timestamp.valueOf(LocalDateTime.now()), warehouseId, productId, userId);
+  }
+
+  @Override
+  public int releaseReservedStock(String correlationId, String logKey, long warehouseId, long productId, int deltaRelease) throws Exception {
+    ActivityLog.logInfo(correlationId, logKey, REPOSITORY, INIT_LOG);
+    Long userId = SecurityUtils.requireAuthenticatedUserId();
+
+    String sql =
+        "UPDATE warehouse_inventory SET reserved_qty = GREATEST(0, reserved_qty - ?), updated_at = ? WHERE warehouse_id = ? AND product_id = ? AND user_id = ?";
+    return jdbcTemplate.update(sql, deltaRelease, Timestamp.valueOf(LocalDateTime.now()), warehouseId, productId, userId);
+  }
+
+  @Override
+  public int fulfillStock(String correlationId, String logKey, long warehouseId, long productId, int deltaQty) throws Exception {
+    ActivityLog.logInfo(correlationId, logKey, REPOSITORY, INIT_LOG);
+    Long userId = SecurityUtils.requireAuthenticatedUserId();
+
+    String sql =
+        "UPDATE warehouse_inventory SET qty = qty - ?, reserved_qty = GREATEST(0, reserved_qty - ?), updated_at = ? "
+            + "WHERE warehouse_id = ? AND product_id = ? AND user_id = ?";
+    return jdbcTemplate.update(sql, deltaQty, deltaQty, Timestamp.valueOf(LocalDateTime.now()), warehouseId, productId, userId);
   }
 
   @Override
@@ -116,7 +165,7 @@ public class WarehouseInventoryRepositoryImpl implements WarehouseInventoryRepos
 
     String sql =
         "SELECT wi.id, wi.warehouse_id, w.code AS warehouse_code, w.name AS warehouse_name, "
-            + "wi.product_id, p.sku AS product_sku, p.name AS product_name, wi.qty, wi.updated_at "
+            + "wi.product_id, p.sku AS product_sku, p.name AS product_name, wi.qty, wi.reserved_qty, wi.updated_at "
             + "FROM warehouse_inventory wi "
             + "JOIN warehouses w ON wi.warehouse_id = w.id "
             + "JOIN products p ON wi.product_id = p.id "
@@ -132,7 +181,7 @@ public class WarehouseInventoryRepositoryImpl implements WarehouseInventoryRepos
 
     String sql =
         "SELECT wi.id, wi.warehouse_id, w.code AS warehouse_code, w.name AS warehouse_name, "
-            + "wi.product_id, p.sku AS product_sku, p.name AS product_name, wi.qty, wi.updated_at "
+            + "wi.product_id, p.sku AS product_sku, p.name AS product_name, wi.qty, wi.reserved_qty, wi.updated_at "
             + "FROM warehouse_inventory wi "
             + "JOIN warehouses w ON wi.warehouse_id = w.id "
             + "JOIN products p ON wi.product_id = p.id "

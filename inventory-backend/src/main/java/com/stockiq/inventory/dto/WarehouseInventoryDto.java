@@ -15,6 +15,8 @@ public class WarehouseInventoryDto {
   private String productSku;
   private String productName;
   private Integer qty;
+  private Integer reservedQty;
+  private Integer atpQty;
   private String updatedAt;
 }
 

@@ -13,6 +13,7 @@ public class WarehouseInventory {
   private long warehouseId;
   private long productId;
   private int qty;
+  private int reservedQty;
   private Timestamp createdAt;
   private Timestamp updatedAt;
 }
