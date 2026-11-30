@@ -169,4 +169,16 @@ export const batchAPI = {
     api.get(`/batches/warehouse/${warehouseId}/product/${productId}/fefo`),
 };
 
+// Sales Order & Available-to-Promise (ATP) API (Phase 4 Part B)
+export const salesOrderAPI = {
+  getAll: (params) => api.get('/orders/sales', { params }),
+  getById: (id) => api.get(`/orders/sales/${id}`),
+  create: (data) => api.post('/orders/sales', data),
+  confirm: (id) => api.post(`/orders/sales/${id}/confirm`),
+  cancel: (id, reason) => api.post(`/orders/sales/${id}/cancel`, null, { params: { reason } }),
+  fulfill: (id, data) => api.post(`/orders/sales/${id}/fulfill`, data),
+  getShipments: (id) => api.get(`/orders/sales/${id}/shipments`),
+  checkAtp: (warehouseId, productId) => api.get('/orders/sales/atp', { params: { warehouseId, productId } }),
+};
+
 export default api;
