@@ -149,4 +149,24 @@ export const transferAPI = {
   cancel: (id) => api.post(`/transfers/${id}/cancel`),
 };
 
+// Purchase Order & Goods Receiving API (Phase 4)
+export const purchaseOrderAPI = {
+  getAll: (params) => api.get('/orders/purchase', { params }),
+  getById: (id) => api.get(`/orders/purchase/${id}`),
+  create: (data) => api.post('/orders/purchase', data),
+  issue: (id) => api.post(`/orders/purchase/${id}/issue`),
+  cancel: (id, reason) => api.post(`/orders/purchase/${id}/cancel`, null, { params: { reason } }),
+  receive: (id, data) => api.post(`/orders/purchase/${id}/receive`, data),
+  getReceipts: (id) => api.get(`/orders/purchase/${id}/receipts`),
+};
+
+// Product Batch & FEFO API (Phase 3)
+export const batchAPI = {
+  create: (data) => api.post('/batches', data),
+  getByProduct: (productId) => api.get(`/batches/product/${productId}`),
+  getExpiring: (days = 30) => api.get('/batches/expiring', { params: { days } }),
+  getFefoRecommendations: (warehouseId, productId) =>
+    api.get(`/batches/warehouse/${warehouseId}/product/${productId}/fefo`),
+};
+
 export default api;
